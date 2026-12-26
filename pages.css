@@ -1,0 +1,16 @@
+/* Glossary and About. The bands and buttons come from explore.css */
+.find{display:grid;gap:8px;font-weight:700;font-size:15px;max-width:460px;margin:32px 0 20px}
+.find input{height:50px;border:2px solid var(--navy);border-radius:0;background:#fff;padding:0 14px;font:400 16px/1.4 inherit;font-family:inherit;color:var(--navy);width:100%}
+.found{font-size:15px;margin:24px 0 8px;max-width:66ch;min-height:1.55em}
+.terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px;margin:0}
+.terms>div{border-top:1px solid #A9AAB0;padding:20px 0 22px}.terms dt{font-weight:700;font-size:18px;letter-spacing:-.02em}.terms dd{margin:4px 0 0;font-size:16px;line-height:1.5}
+.terms a,.plain a{color:var(--blue);font-weight:700;font-size:15px;display:inline-block;min-height:32px;line-height:32px}
+.steps{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px}
+.steps .see{height:210px;display:flex;align-items:flex-end;margin-bottom:18px}.steps .see i{display:block;background-repeat:no-repeat;box-shadow:0 0 0 2px var(--blue)}.steps svg{height:100%;display:block;overflow:visible;max-width:100%}
+.steps h3,.plain h3{font-size:22px;letter-spacing:-.04em;line-height:1.2;margin-bottom:6px}.steps p{font-size:16px}
+.steps h3 span{color:var(--pink);margin-right:10px}
+.cellsq{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(8,1fr);gap:4px;width:54px;height:100%;margin-left:12px;flex:none}
+.plain{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 72px;margin-top:32px}.plain ul{margin:8px 0 0;padding-left:20px}.plain li{margin:8px 0}
+@media(max-width:1023px){.steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 32px}}
+@media(max-width:809px){.terms,.plain{grid-template-columns:minmax(0,1fr)}.steps{gap:32px 20px}.steps .see{height:170px}}
+@media(max-width:480px){.steps{grid-template-columns:minmax(0,1fr)}}

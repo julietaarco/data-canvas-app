@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Data Canvas</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Paintings, session by session: watch how each one grew, compare them, and see what a model can and cannot tell. By Julieta Arco.">
+<meta property="og:title" content="Data Canvas · Julieta Arco">
+<meta property="og:description" content="Paintings, session by session: watch how each one grew, compare them, and see what a model can and cannot tell. By Julieta Arco.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://julietaarco.github.io/data-canvas-app/">
+<meta name="theme-color" content="#1301CD">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"DM Sans";src:url(fonts/dm-sans.woff2) format("woff2");font-weight:100 1000;font-display:swap}</style>
+<script>
+/* Links made for the earlier app keep working: ?series=both-in-one, ?work=BiO4, ?tab=findings, ?lang=es */
+(()=>{
+  if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister())).catch(()=>{});
+  if("caches" in window)caches.keys().then(k=>k.forEach(x=>x.includes("shinylive")&&caches.delete(x))).catch(()=>{});
+  const q=new URLSearchParams(location.search);if(!location.search)return;
+  const work=(q.get("work")||"").toLowerCase().replace(/^bio/,"both-in-one-").replace(/^earth(?=\d)/,"earth-"),series={"both-in-one":"both-in-one-2",earth:"earth-1"}[q.get("series")],tab={explore:"explore",series_tab:"series-and-techniques",findings:"findings",glossary:"glossary",about:"about"}[q.get("tab")];
+  if(q.get("lang")==="es")window.DCLang="es";
+  history.replaceState(null,"",location.pathname+(location.hash||"#"+(tab||work||series||"")));
+})();
+</script>
+<style>
+/* Same look as julietaarco.com. The brand is always light, in both themes. */
+:root{color-scheme:light;--blue:#1301CD;--pink:#C830D6;--navy:#13056D;--grey:#D6D7D0;--soft:#4A4570;--line:#B9BAC0}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:#fff;color:var(--navy);font:17px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(48px,7vw,84px);line-height:.95;letter-spacing:-.06em;color:var(--blue)}
+h2{font-size:clamp(34px,4.4vw,52px);line-height:1.05;letter-spacing:-.055em}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:40px}
+.note{font-size:14px;color:var(--soft);max-width:68ch}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+@media(max-width:809px){.wrap{padding-inline:20px}body{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="explore.css">
+<link rel="stylesheet" href="series.css">
+<link rel="stylesheet" href="findings.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:#fff}
+header .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.brand{font-size:24px;font-weight:700;letter-spacing:-.05em;color:var(--blue);white-space:nowrap}.brand b{color:var(--pink)}
+nav{display:flex;gap:24px;overflow-x:auto;scrollbar-width:none;flex:1}
+nav span,nav a{flex:none;white-space:nowrap;font-size:15px;color:#6B6790;line-height:44px;text-decoration:none}nav a{color:var(--navy)}nav a:hover{color:var(--blue)}nav .on{color:var(--blue);font-weight:700}
+.lang{display:flex;gap:2px}.lang button{border:0;background:none;width:44px;height:44px;cursor:pointer;font-size:15px}.lang [aria-pressed=true]{color:var(--blue);font-weight:700}
+@media(max-width:809px){header .wrap{flex-wrap:wrap;height:auto;gap:0 16px;padding-top:6px}nav{order:3;flex:0 0 100%;gap:20px}.brand{flex:1}}
+</style>
+<header><div class="wrap">
+  <div class="brand">Data <b>Canvas</b></div>
+  <nav id="nav" aria-label="Sections"></nav>
+  <div class="lang" role="group" aria-label="Language"><button id="en" aria-pressed="true">EN</button><button id="es" aria-pressed="false">ES</button></div>
+</div></header>
+
+<style>
+.hero{background:var(--grey);padding:44px 0 56px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px 48px;flex-wrap:wrap;margin-top:40px}
+.top p,#intro{margin-top:14px;max-width:56ch}
+.series,.works{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:17px}
+.series button,.works button{border:0;background:none;padding:0;min-height:44px;cursor:pointer;color:#5F5C80}.series button:hover,.works button:hover{color:var(--navy)}
+.series .on{color:var(--pink);font-weight:700;box-shadow:inset 0 -3px}
+.works{gap:8px;margin-top:10px}.works button{width:44px;height:44px;border-radius:50%;border:2px solid #9C9BB0;font-weight:500}.works .on,.works .on:hover{background:var(--navy);border-color:var(--navy);color:#fff}
+.stage{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:96px;align-items:center;margin-top:36px}
+#rings{display:block;width:100%;aspect-ratio:1;overflow:visible;cursor:crosshair;touch-action:pan-y}
+#rings polygon{stroke:var(--blue);stroke-width:1.6;stroke-linejoin:round;transition:fill-opacity .35s,stroke-opacity .35s}
+#rings .later{fill-opacity:0;stroke-opacity:.22}
+#rings .now{stroke-width:5}
+#link{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+#link line{stroke:var(--blue);stroke-width:1.6}#link circle{fill:none;stroke:var(--blue);stroke-width:3.5}
+.stage.tall{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tall #rings{max-width:540px}
+#few{font-size:clamp(22px,2.4vw,30px);line-height:1.25;letter-spacing:-.03em;font-weight:500;max-width:18ch}
+.pic{position:relative;width:min(100%,640px*var(--a));margin-inline:auto;aspect-ratio:var(--a);background:#fff;box-shadow:0 0 0 2px var(--blue)}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pic p{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:12%;color:var(--soft)}
+.tabs{display:flex;width:max-content;max-width:100%;margin:18px auto 0;background:#fff;border-radius:99px;padding:3px}
+.tabs button{border:0;background:none;border-radius:99px;min-height:40px;padding:0 16px;font-size:14px;font-weight:500;cursor:pointer}
+.tabs [aria-pressed=true]{background:var(--navy);color:#fff}
+.go{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:20px;align-items:center;margin-top:32px}
+#play{width:52px;height:52px;border-radius:50%;border:2px solid var(--navy);background:none;cursor:pointer;display:grid;place-items:center}#play:hover{background:var(--navy);color:#fff}
+#play svg{width:20px;height:20px;fill:currentColor}
+#label{font-weight:700;font-size:20px;letter-spacing:-.03em;min-width:9.2em}
+#range{appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer}
+#range::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--blue) var(--at),#A9AAB5 var(--at))}
+#range::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--blue) var(--at),#A9AAB5 var(--at))}
+#range::-webkit-slider-thumb{appearance:none;width:26px;height:26px;margin-top:-11px;border-radius:50%;background:var(--pink);border:4px solid #fff;box-shadow:0 0 0 2px var(--pink)}
+#range::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--pink);border:4px solid #fff;box-shadow:0 0 0 2px var(--pink)}
+.facts{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:28px 96px;margin-top:28px}
+@media(min-width:810px){.facts.few{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.facts.few>div:last-child{grid-column:2}}
+.facts h2{font-size:17px;letter-spacing:0;line-height:1.4;margin-bottom:12px}
+#pal{display:flex;height:52px}#pal i{display:block;transition:flex .4s,background .4s}
+/* The three measures share one line at every width, in fixed columns, so nothing moves between sessions */
+.meas{container-type:inline-size}
+#did{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,2.55fr) minmax(0,1.5fr);gap:clamp(10px,3cqw,28px);align-items:start;min-height:62px}
+#did>p{grid-column:1/-1}#did div{display:grid;align-content:start}
+#did .at{grid-template-columns:auto minmax(0,1fr);gap:clamp(8px,2cqw,14px)}
+#did svg{width:calc(clamp(46px,13cqw,93px)*var(--w));height:auto;margin-top:4px}#did rect{fill:#fff;stroke:var(--blue);stroke-width:2}#did ellipse{fill:var(--pink);opacity:.28}#did circle{fill:var(--pink)}
+#did b{font-size:clamp(20px,4.6cqw,34px);line-height:1.15;letter-spacing:-.05em;color:var(--blue)}#did span{font-size:clamp(13px,2.5cqw,15px);line-height:1.35}
+.how{display:grid;gap:4px;font-size:15px;margin-top:14px}.how b:first-child{color:var(--blue)}
+#warn{margin-top:14px}
+@media(max-width:1023px){.stage,.facts{column-gap:56px}}
+@media(max-width:809px){.hero{padding-top:28px}.stage{grid-template-columns:minmax(0,1fr);gap:44px;margin-top:24px}#rings{width:min(78%,340px);margin-inline:auto}.stage.tall{grid-template-columns:minmax(0,1fr)}.pic{width:min(100%,460px*var(--a))}.facts{grid-template-columns:minmax(0,1fr)}.go{grid-template-columns:auto 1fr;gap:8px 16px}#range{grid-column:1/-1}.tabs button{padding:0 12px}}
+</style>
+<main id="explore" class="ex" hidden></main>
+<main id="seriesTech" class="ex" hidden></main>
+<main id="findings" class="ex" hidden></main>
+<main id="glossary" class="ex" hidden></main>
+<main id="about" class="ex" hidden></main>
+<main id="oneWork">
+<section class="hero"><div class="wrap">
+  <h1 id="section">The works</h1><p id="intro"></p>
+  <div class="top">
+    <div><h2 id="name">Earth 1</h2><p id="info"></p></div>
+    <div class="pickw"><div class="series" id="series" role="group"></div><div class="works" id="works" role="group"></div></div>
+  </div>
+  <div class="stage" id="stage">
+    <div><svg id="rings" viewBox="0 0 600 600" role="img"></svg><p id="few" hidden></p></div>
+    <div><figure class="pic" id="pic"><img id="img" alt=""><p id="none" hidden></p></figure><div class="tabs" role="group"><button id="vp" aria-pressed="true"></button><button id="vs" aria-pressed="false"></button></div></div>
+    <svg id="link" aria-hidden="true"></svg>
+  </div>
+  <div class="go" id="go">
+    <button id="play"></button><div id="label" aria-live="off"></div>
+    <input id="range" type="range" min="1" max="24" value="24">
+  </div>
+  <div class="facts" id="facts">
+    <div id="ringText"><h2 id="hRings"></h2><p class="how" id="how" style="margin-top:0"></p></div>
+    <div><h2 id="hDid"></h2><div class="meas"><div id="did"></div></div>
+      <h2 id="hPal" style="margin-top:24px"></h2><div id="pal" role="img"></div><p class="note" id="warn"></p></div>
+  </div>
+</div></section>
+
+<style>
+.evo{padding:84px 0}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px;margin-top:40px}
+.one .plot{display:none}.one .card h3{min-height:0}.card h3{font-size:17px;line-height:1.3;min-height:2.6em;display:flex;align-items:flex-end}
+.card .v{font-size:34px;font-weight:700;letter-spacing:-.05em;line-height:1.2;color:var(--blue)}
+.plot{display:block;width:100%;height:150px;cursor:crosshair;overflow:visible;touch-action:pan-y}
+.plot path{fill:none;stroke:var(--blue);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.plot line{stroke:var(--line)}.plot circle{fill:var(--pink);stroke:#fff;stroke-width:3}.plot text{font-size:13px;fill:var(--soft)}.plot .cur{font-weight:700;font-size:15px;fill:var(--pink)}#big .cur{fill:var(--blue)}
+.more{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:64px;margin-top:72px;padding-top:44px;border-top:2px solid var(--navy);align-items:start}
+.more label{font-weight:700;display:block;margin-bottom:10px}
+select{width:100%;height:50px;border:2px solid var(--navy);border-radius:0;background:#fff;padding:0 12px;font-size:16px}
+#what{margin-top:18px}.more .v{font-size:44px;font-weight:700;letter-spacing:-.05em;color:var(--pink);line-height:1.2;margin-top:18px}
+#big{height:300px}#big path{stroke:var(--pink)}#big circle{fill:var(--blue)}
+@media(max-width:1023px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:809px){.evo{padding:56px 0}.four{gap:32px 22px;margin-top:28px}.card .v{font-size:27px}.plot{height:110px}.more{grid-template-columns:minmax(0,1fr);gap:24px;margin-top:48px;padding-top:32px}#big{height:210px}}
+</style>
+<section class="evo"><div class="wrap">
+  <h2 id="hEvo"></h2><p class="note" id="nEvo" style="margin-top:14px"></p>
+  <div class="four" id="four"></div>
+  <div class="more" id="more"><div><label for="pick" id="lPick"></label><select id="pick"></select><p class="v" id="bigv"></p><p id="what"></p></div><svg class="plot" id="big" role="img"></svg></div>
+</div></section>
+
+<style>
+.felt{background:var(--grey);padding:84px 0}
+#rows{display:grid;gap:22px;margin:40px 0 20px}
+.row{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:center;font-weight:500}
+.cells{display:flex;height:58px;cursor:crosshair;touch-action:pan-y;background:#fff}.cells i{flex:1}.cells .now{box-shadow:0 0 0 4px var(--navy);z-index:1}
+.mark{margin-top:-10px}.mark div{position:relative;height:26px}
+#tag{position:absolute;left:clamp(2.7em,var(--c),100% - 2.7em);transform:translateX(-50%);white-space:nowrap;font-weight:700;font-size:17px;line-height:26px}
+.key{display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:14px}.key i{width:140px;height:12px;background:linear-gradient(90deg,#FBEEFC,var(--pink))}
+@media(max-width:809px){.felt{padding:56px 0}.row{grid-template-columns:minmax(0,1fr);gap:6px}.mark span{display:none}.cells{height:46px}}
+footer{background:var(--navy);color:#fff;padding:36px 0;font-size:15px}footer .wrap{display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}footer a{color:#fff}
+</style>
+<section class="felt" id="felt"><div class="wrap">
+  <h2 id="hFelt"></h2><div id="rows"></div>
+  <div class="key"><span id="less"></span><i></i><span id="mor"></span></div>
+  <p class="note" id="nFelt"></p>
+</div></section>
+</main>
+<footer><div class="wrap"><span id="trial"></span><a href="https://julietaarco.com" target="_blank" rel="noopener">julietaarco.com</a></div></footer>
+
+<script src="explore.js"></script>
+<script src="series.js"></script>
+<script src="findings.js"></script>
+<script src="glossary.js"></script>
+<script src="about.js"></script>
+<script>
+{
+const T={
+en:{nav:["The works","Explore","Series and techniques","Findings","Glossary","About"],few:n=>n===1?"One session was recorded: too few to draw its rings.":`${n===2?"Two":"Three"} sessions were recorded: too few to draw its rings.`,one:"A single photograph: these are the values of that session.",lightAll:"Photographed under different light from one session to the next: colours and measures are less comparable.",
+ info:d=>`${{"pastel pencil":"Pastel pencil",oil:"Oil",acrylic:"Acrylic"}[d.medium]} on ${{paper:"paper","black paper":"black paper"}[d.support]||d.support}, ${d.size[0]} × ${d.size[1]} cm. `+(d.few?`${d.n} recorded session${d.n>1?"s":""}.`:`Recorded in ${d.n} sessions, each one with its photograph${d.states.length?" and its questionnaire":""}.`),
+ white:"<span><b style='color:var(--pink)'>White:</b> there is no record of how the artist felt across this work.</span>",
+ session:(s,n)=>`Session ${s} of ${n}`,vp:"The painting",vs:"What was painted",play:"Play the sessions",pause:"Pause",range:"Session",
+ hRings:"One session, one ring",how:"<span><b>Its width</b> is how much was painted. Wider, more paint; and wider on the side where most was painted.</span><span><b style='color:var(--pink)'>Its colour</b> is how the artist felt. Deeper pink, more creative engagement.</span><span class='note'>Move over the rings to choose a session. Dashed: not measured.</span>",
+ rings:w=>`The growth rings of ${w}, one for each session`,
+ hDid:"What was painted in this session",hPal:"Dominant pigment colours",did:["Area worked","Where most was painted","Strength of new marks"],place:{u:"Upper",d:"Lower",l:"left",r:"right",L:"Left",R:"Right",c:"Centre",m:" centre",all:"All over"},
+ first:"First session: there is no earlier photograph to compare with.",fail:"The two photographs of this session could not be aligned reliably, so it is not measured.",
+ map:"Orange: new pigment. Purple: pigment removed, or a change of light or a small misalignment between the two photographs.",
+ light:"Photographed under clearly different light: its colours and measures are less comparable.",inh:"The support is fully painted at this stage, so its own colour is taken from earlier photographs.",
+ hEvo:"How the work evolves",nEvo:"The line shows the whole work, from the first session to the last. The point is the current session, with its number below. Move along any line to change it.",lPick:"See another measurement",
+ blocks:{A:"Colour and tone",B:"Texture and mark-making",C:"Complexity and order",D:"Composition"},
+ hFelt:"The artist's state",nFelt:"From the questionnaire and the notes of every session, in three-session averages. Each row goes from its lowest to its highest point.",less:"less",mor:"more",
+ intro:"The paintings of each series, one at a time. Choose one and follow how it grew, session by session.",trial:"Data Canvas, by Julieta Arco",none:"not measured"},
+es:{nav:["Las obras","Explorar","Series y técnicas","Resultados","Glosario","Acerca de"],few:n=>n===1?"Se registró una sola sesión: muy poco para dibujar sus anillos.":`Se registraron ${n===2?"dos":"tres"} sesiones: muy pocas para dibujar sus anillos.`,one:"Una sola fotografía: estos son los valores de esa sesión.",lightAll:"Fotografiada con luz distinta de una sesión a otra: los colores y las medidas son menos comparables.",
+ info:d=>`${{"pastel pencil":"Lápiz pastel",oil:"Óleo",acrylic:"Acrílico"}[d.medium]} sobre ${{paper:"papel",canvas:"lienzo","black paper":"papel negro","canvas board":"cartón entelado"}[d.support]}, ${d.size[0]} × ${d.size[1]} cm. `+(d.few?`${d.n} ${d.n>1?"sesiones registradas":"sesión registrada"}.`:`Registrada en ${d.n} sesiones, cada una con su fotografía${d.states.length?" y su cuestionario":""}.`),
+ white:"<span><b style='color:var(--pink)'>Blanco:</b> no hay registro de cómo se sentía la artista a lo largo de esta obra.</span>",
+ session:(s,n)=>`Sesión ${s} de ${n}`,vp:"La pintura",vs:"Lo que se pintó",play:"Reproducir las sesiones",pause:"Pausar",range:"Sesión",
+ hRings:"Una sesión, un anillo",how:"<span><b>Su ancho</b> es cuánto se pintó. Más ancho, más pintura; y es más ancho del lado donde se pintó más.</span><span><b style='color:var(--pink)'>Su color</b> es cómo se sentía la artista. Rosa más intenso, más compromiso creativo.</span><span class='note'>Recorré los anillos para elegir una sesión. Línea punteada: sin medir.</span>",
+ rings:w=>`Los anillos de crecimiento de ${w}, uno por sesión`,
+ hDid:"Lo que se pintó en esta sesión",hPal:"Colores dominantes del pigmento",did:["Área trabajada","Dónde se pintó más","Intensidad de las marcas nuevas"],place:{u:"Arriba",d:"Abajo",l:"izquierda",r:"derecha",L:"Izquierda",R:"Derecha",c:"Centro",m:" centro",all:"Toda la obra"},
+ first:"Primera sesión: no hay una fotografía anterior con la cual comparar.",fail:"Las dos fotografías de esta sesión no se pudieron alinear con confianza, por eso no se mide.",
+ map:"Naranja: pigmento nuevo. Violeta: pigmento quitado, o un cambio de luz o un pequeño desajuste entre las dos fotografías.",
+ light:"Fotografiada con una luz claramente distinta: sus colores y medidas son menos comparables.",inh:"En esta etapa el soporte está completamente pintado, así que su propio color se toma de las fotografías anteriores.",
+ hEvo:"Cómo evoluciona la obra",nEvo:"La línea muestra toda la obra, de la primera sesión a la última. El punto es la sesión actual, con su número debajo. Recorré cualquier línea para cambiarla.",lPick:"Ver otra medición",
+ blocks:{A:"Color y tono",B:"Textura y marcas",C:"Complejidad y orden",D:"Composición"},
+ hFelt:"El estado de la artista",nFelt:"A partir del cuestionario y las notas de cada sesión, en promedios de tres sesiones. Cada fila va de su punto más bajo al más alto.",less:"menos",mor:"más",
+ intro:"Las pinturas de cada serie, de a una. Elegí una y seguí cómo creció, sesión por sesión.",trial:"Data Canvas, de Julieta Arco",none:"sin medir"}};
+const $=i=>document.getElementById(i),N="http://www.w3.org/2000/svg";
+const el=(t,a,p)=>{const e=document.createElementNS(N,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.append(e);return e};
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let D,WORKS,S=1,L=window.DCLang||"en",view="p",timer=0,metric="tex_gabor_orient_entropy",shapes=[],plots=[],wide=innerWidth;
+const num=(x,d)=>{const t=x.toFixed(d);return L==="es"?t.replace(".",","):t};
+const show=(m,x)=>x==null?T[L].none:m.id==="cmp_coverage"?num(x*100,0)+" %":num(x,Math.abs(x)>=100?0:Math.abs(x)>=10?1:Math.abs(x)>=1?2:3);
+const pics={};
+const load=u=>pics[u]||(pics[u]=new Promise(r=>{const i=new Image;i.onload=()=>r(1);i.onerror=()=>r(0);i.src=u}));
+
+function drawRings(){
+  const g=$("rings");g.textContent="";
+  shapes=D.rings.map(([s,p,c,dash])=>{const e=el("polygon",{points:p,fill:c},g);if(dash)e.setAttribute("stroke-dasharray","5 5");return{s,e,q:p.split(" ").map(a=>a.split(",").map(Number))}}).reverse();
+}
+const inside=(q,x,y)=>{let r=false;for(let i=0,j=q.length-1;i<q.length;j=i++){const[a,b]=q[i],[c,d]=q[j];if(b>y!==d>y&&x<(c-a)*(y-b)/(d-b)+a)r=!r}return r};
+function onRings(e){
+  const b=$("rings").getBoundingClientRect(),x=(e.clientX-b.left)/b.width*600,y=(e.clientY-b.top)/b.height*600;
+  const r=shapes.find(o=>inside(o.q,x,y));if(r){stop();set(r.s)}
+}
+/* A small circle on the ring opens into the painting */
+function drawLink(){
+  $("link").textContent="";if(D.few)return;
+  const box=$("stage").getBoundingClientRect(),r=$("rings").getBoundingClientRect(),p=$("pic").getBoundingClientRect(),k=r.width/600,down=p.top>r.bottom-10;
+  const j=down?36:114,a=shapes[S-1].q[j],b=S>1?shapes[S-2].q[j]:a;
+  const x=r.left-box.left+(a[0]+b[0])/2*k,y=r.top-box.top+(a[1]+b[1])/2*k,R=9;
+  const l=p.left-box.left,t=p.top-box.top,ends=down?[[l,t],[l+p.width,t]]:[[l,t],[l,t+p.height]];
+  const v=$("link");
+  ends.forEach(([X,Y],i)=>{const d=Math.atan2(Y-y,X-x)+(down?(i?-1:1):(i?1:-1))*Math.PI/2;el("line",{x1:x+R*Math.cos(d),y1:y+R*Math.sin(d),x2:X,y2:Y},v)});
+  el("circle",{cx:x,cy:y,r:R},v);
+}
+function drawPlot(svg,m,tall){
+  const w=svg.clientWidth,h=svg.clientHeight,v=m.v,ok=v.filter(x=>x!=null),lo=Math.min(...ok),hi=Math.max(...ok),n=D.n;
+  const X=i=>8+i*(w-16)/Math.max(1,n-1),Y=x=>12+(hi-x)/(hi-lo||1)*(h-46);
+  svg.textContent="";el("line",{x1:0,x2:w,y1:h-24,y2:h-24},svg);
+  let d="",up=true;v.forEach((x,i)=>{if(x==null){up=true;return}d+=(up?"M":"L")+X(i).toFixed(1)+" "+Y(x).toFixed(1);up=false});el("path",{d},svg);
+  const tick=(i,c)=>{const e=el("text",{x:X(i),y:h-5,"text-anchor":"middle",class:c},svg);e.textContent=i+1;return e},first=tick(0,""),last=tick(n-1,""),cur=tick(S-1,"cur");
+  const dot=el("circle",{r:tall?9:8},svg);
+  return()=>{const x=v[S-1],a=X(S-1);
+    /* The first and last session stay on the axis; the chosen one is marked, and covers them when it gets too close */
+    cur.textContent=S;cur.setAttribute("x",a);first.style.display=a-X(0)<18?"none":"";last.style.display=X(n-1)-a<21?"none":"";
+    dot.style.display=x==null?"none":"";if(x!=null){dot.setAttribute("cx",X(S-1));dot.setAttribute("cy",Y(x))}};
+}
+const along=(e,node,pad=8)=>{const b=node.getBoundingClientRect();stop();set(Math.max(1,Math.min(D.n,1+Math.round((e.clientX-b.left-pad)/(b.width-2*pad)*(D.n-1)))))};
+const track=(node,f)=>["pointermove","pointerdown"].forEach(t=>node.addEventListener(t,f));
+
+function charts(){
+  plots=[...$("four").children].map((c,i)=>drawPlot(c.querySelector("svg"),D.metrics[i]));
+  const m=D.metrics.find(x=>x.id===metric);plots.push(drawPlot($("big"),m,1));
+}
+/* Where the session worked: a word, and a small canvas with the centre and the spread of the new paint */
+function where([x,y,d],w){
+  x-=.5;y-=.5;if(d>=.75)return w.all;
+  const v=y<-.08?w.u:y>.08?w.d:"",h=x<-.08?1:x>.08?2:0;
+  return v?v+(h?" "+(h===1?w.l:w.r):w.m):h?(h===1?w.L:w.R):w.c;
+}
+const spot=([x,y,d])=>{const w=D.aspect>1?80:56*D.aspect,h=w/D.aspect;return `<svg viewBox="0 0 ${w} ${h}" style="--w:${w/80}" aria-hidden="true"><clipPath id="cv"><path d="M0 0h${w}v${h}H0z"/></clipPath><rect x="1" y="1" width="${w-2}" height="${h-2}"/><g clip-path="url(#cv)"><ellipse cx="${x*w}" cy="${y*h}" rx="${d*.475*w}" ry="${d*.48*h}"/></g><circle cx="${x*w}" cy="${y*h}" r="4.5"/></svg>`};
+function facts(s){
+  const t=T[L],f=D.sessions[s-1],map=view==="s";
+  $("did").innerHTML=f?`<div><b>${num(f[0],1)} %</b><span>${t.did[0]}</span></div><div class="at">${spot(f[1])}<div><b>${where(f[1],t.place)}</b><span>${t.did[1]}</span></div></div><div><b>${num(f[2],1)} ΔE</b><span>${t.did[2]}</span></div>`:`<p class="note">${s===1?t.first:t.fail}</p>`;
+  $("warn").textContent=[map&&f?t.map:"",D.lightAll?D.n>1?t.lightAll:"":D.light.includes(s)?t.light:"",D.inherited.includes(s)?t.inh:""].filter(Boolean).join(" ");
+}
+/* Keeps the room of the longest text, so the page never moves while going through the sessions */
+function steady(){
+  const e=[$("did"),$("warn")],h=[0,0];e.forEach(x=>x.style.minHeight="");
+  for(let s=1;s<=D.n;s++){facts(s);e.forEach((x,i)=>h[i]=Math.max(h[i],x.offsetHeight))}
+  e.forEach((x,i)=>x.style.minHeight=h[i]+"px");
+}
+function set(s){
+  S=s;const t=T[L],f=D.sessions[s-1];
+  $("range").value=s;$("range").style.setProperty("--at",(D.n>1?(s-1)/(D.n-1)*100:0)+"%");$("range").setAttribute("aria-valuetext",t.session(s,D.n));
+  $("label").textContent=t.session(s,D.n);
+  shapes.forEach(o=>o.e.setAttribute("class",o.s>s?"later":o.s===s?"now":""));
+  drawLink();
+  const map=view==="s",has=!map||s>1&&f,u=D.img[(map?"s":"p")+s];
+  $("img").hidden=!has;$("none").hidden=has;$("none").textContent=s===1?t.first:t.fail;
+  if(has)load(u).then(()=>{if(S===s&&(view==="s")===map){$("img").src=u;$("img").alt=(map?t.vs:t.vp)+". "+t.session(s,D.n)}});
+  facts(s);
+  [...$("pal").children].forEach((e,i)=>{const x=D.palettes[s-1][i];e.style.flex=x?x[1]:0;if(x)e.style.background=x[0]});
+  $("pal").setAttribute("aria-label",t.hPal+": "+D.palettes[s-1].map(x=>x[0]).join(", "));
+  plots.forEach(p=>p());
+  [...$("four").children].forEach((c,i)=>c.querySelector(".v").textContent=show(D.metrics[i],D.metrics[i].v[s-1]));
+  const m=D.metrics.find(x=>x.id===metric);$("bigv").textContent=show(m,m.v[s-1]);
+  if(D.states.length){$("tag").textContent=t.range+" "+s;$("tag").style.setProperty("--c",(s-.5)/D.n*100+"%")}
+  document.querySelectorAll(".cells").forEach(r=>[...r.children].forEach((c,i)=>c.className=i===s-1?"now":""));
+}
+const icon=()=>{$("play").innerHTML=timer?'<svg viewBox="0 0 20 20"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg>':'<svg viewBox="0 0 20 20"><path d="M5 2l13 8-13 8z"/></svg>';$("play").setAttribute("aria-label",timer?T[L].pause:T[L].play)};
+function stop(){if(timer){clearInterval(timer);timer=0;icon()}}
+function run(ms){stop();if(S===D.n)set(1);timer=setInterval(()=>{if(S>=D.n)return stop();set(S+1);if(S===D.n)stop()},ms);icon()}
+
+/* The other sections: their address, their place in the menu, where they go and who draws them */
+const PAGES={explore:{i:1,el:"explore",by:()=>DCExplore},"series-and-techniques":{i:2,el:"seriesTech",by:()=>DCSeries},findings:{i:3,el:"findings",by:()=>DCFindings},glossary:{i:4,el:"glossary",by:()=>DCGlossary},about:{i:5,el:"about",by:()=>DCAbout}};
+function page(){document.title=T[L].nav[PAGES[section].i]+" · Data Canvas";menu();PAGES[section].by().show(L)}
+
+/* The menu, shared by every section. Sections that are not ready yet stay grey */
+function menu(){
+  const t=T[L];document.documentElement.lang=L;$("trial").textContent=t.trial;
+  const to=["#"+(D?D.id:"earth-1")],on=PAGES[section]?.i||0;for(const k in PAGES)to[PAGES[k].i]="#"+k;
+  $("nav").innerHTML=t.nav.map((x,i)=>to[i]?`<a href="${to[i]}" ${i===on?'class="on" aria-current="page"':""}>${x}</a>`:`<span aria-disabled="true">${x}</span>`).join("");
+  for(const l of["en","es"])$(l).setAttribute("aria-pressed",l===L);
+  const here=$("nav").querySelector(".on");if(here)$("nav").scrollLeft+=here.getBoundingClientRect().left-$("nav").getBoundingClientRect().left-24; /* on small screens the open section stays in sight */
+}
+function words(){
+  const t=T[L];menu();
+  for(const k of["vp","vs","hRings","hDid","hPal","hEvo","nEvo","lPick","hFelt","nFelt","less","mor"])$(k).textContent=t[k];
+  $("info").textContent=t.info(D);$("name").textContent=D.work;$("section").textContent=t.nav[0];$("intro").textContent=t.intro;$("few").textContent=D.few?t.few(D.n):"";if(D.n===1)$("nEvo").textContent=t.one;
+  $("how").innerHTML=t.how;if(!D.states.length)$("how").children[1].outerHTML=t.white;$("rings").setAttribute("aria-label",t.rings(D.work));$("range").setAttribute("aria-label",t.range);
+  const own=WORKS.filter(w=>w.series===D.series);
+  $("series").innerHTML=[...new Set(WORKS.map(w=>w.series))].map(x=>{const on=x===D.series;return `<button data-go="${on?D.id:WORKS.find(w=>w.series===x).id}" ${on?'class="on" aria-pressed="true"':'aria-pressed="false"'}>${x}</button>`}).join("");
+  $("works").innerHTML=own.map(w=>`<button data-go="${w.id}" aria-label="${w.work}" ${w.id===D.id?'class="on" aria-pressed="true"':'aria-pressed="false"'}>${w.work.split(" ").pop()}</button>`).join("");
+  $("four").innerHTML=D.metrics.slice(0,4).map(m=>`<div class="card"><h3>${m[L]}</h3><p class="v"></p><svg class="plot" role="img" aria-label="${m[L]}"></svg></div>`).join("");
+  $("four").querySelectorAll("svg").forEach(s=>track(s,e=>along(e,s)));
+  $("pick").innerHTML=Object.entries(t.blocks).map(([b,n])=>`<optgroup label="${n}">${D.metrics.slice(4).filter(m=>m.b[0]===b).map(m=>`<option value="${m.id}">${m[L]}</option>`).join("")}</optgroup>`).join("");
+  $("pick").value=metric;$("what").textContent=D.metrics.find(m=>m.id===metric)["d"+L];
+  $("rows").innerHTML=D.states.map(r=>`<div class="row"><span>${r[L]}</span><div class="cells" role="img" aria-label="${r[L]}">${r.c.map(c=>`<i style="background:${c}"></i>`).join("")}</div></div>`).join("")+'<div class="row mark"><span></span><div><b id="tag"></b></div></div>';
+  document.querySelectorAll(".cells").forEach(c=>track(c,e=>along(e,c,c.clientWidth/D.n/2)));
+  steady();charts();icon();set(S);
+}
+/* Opening a work. Its address ends in its name, such as #both-in-one-4 */
+const files={},get=id=>files[id]||(files[id]=fetch(`data/${id}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete files[id];throw e}));
+let asked="",section="works";
+function go(){
+  const h=location.hash.slice(1),was=section;section=PAGES[h]?h:"works";
+  $("oneWork").hidden=section!=="works";for(const k in PAGES)$(PAGES[k].el).hidden=k!==section;
+  if(PAGES[section]){stop();page()}
+  else{if(D){document.title=D.work+" · Data Canvas";menu()}open(h);if(D&&was!=="works"){steady();charts();set(S)}}
+  if(was!==section)scrollTo(0,0);
+}
+function open(id){
+  if(!WORKS.some(w=>w.id===id))id="earth-1";
+  if(id===asked&&D&&D.id===id)return;asked=id;stop();document.body.setAttribute("aria-busy","true");
+  get(id).then(d=>{
+    if(asked!==id||section!=="works")return;
+    D=d;view="p";$("vp").setAttribute("aria-pressed",true);$("vs").setAttribute("aria-pressed",false);
+    document.title=d.work+" · Data Canvas";$("range").max=d.n;S=calm||d.few?d.n:1;
+    $("pic").style.setProperty("--a",d.aspect);$("stage").classList.toggle("tall",d.aspect<1.2);
+    $("rings").style.display=d.few?"none":"";$("few").hidden=!d.few;$("ringText").hidden=d.few;$("facts").classList.toggle("few",d.few);$("felt").hidden=!d.states.length;
+    $("go").hidden=d.n===1;$("more").hidden=d.n===1;$("four").classList.toggle("one",d.n===1);
+    document.querySelector(".tabs").hidden=!d.sessions.some(Boolean);
+    $("img").removeAttribute("src");drawRings();words();document.body.removeAttribute("aria-busy");
+    /* It opens growing: the rings and the painting, together */
+    if(S===1&&d.n>1)Promise.race([Promise.all(d.palettes.map((_,i)=>load(d.img["p"+(i+1)]))),new Promise(r=>setTimeout(r,4000))]).then(()=>{if(D===d&&S===1&&!timer)run(Math.min(280,3600/d.n))});
+  }).catch(()=>{if(asked===id){asked="";document.body.removeAttribute("aria-busy");$("info").textContent=L==="es"?"No se pudieron cargar los datos. Probá de nuevo.":"The data could not be loaded. Please try again."}});
+}
+fetch("data/works.json").then(r=>r.json()).then(w=>{
+  WORKS=w;$("pal").innerHTML="<i></i>".repeat(5);
+  track($("rings"),onRings);
+  track($("big"),e=>along(e,$("big")));
+  $("range").oninput=e=>{stop();set(+e.target.value)};
+  $("play").onclick=()=>timer?stop():run(700);
+  $("vp").onclick=$("vs").onclick=e=>{view=e.target.id==="vs"?"s":"p";$("vp").setAttribute("aria-pressed",view==="p");$("vs").setAttribute("aria-pressed",view==="s");steady();set(S)};
+  $("en").onclick=$("es").onclick=e=>{L=e.target.id;PAGES[section]?page():words()};
+  $("pick").onchange=e=>{metric=e.target.value;$("what").textContent=D.metrics.find(m=>m.id===metric)["d"+L];charts();set(S)};
+  const chosen=e=>{const b=e.target.closest("[data-go]");if(!b)return;const at=b.parentElement.id,id=b.dataset.go;location.hash=id;open(id);get(id).then(()=>$(at).querySelector(".on")?.focus({preventScroll:true})).catch(()=>{})};
+  $("series").onclick=$("works").onclick=chosen;
+  onhashchange=go;
+  const sized=new ResizeObserver(()=>{if(D&&section==="works"&&innerWidth!==wide){wide=innerWidth;steady();charts();set(S)}});sized.observe(document.documentElement);
+  document.fonts?.ready.then(()=>{if(PAGES[section])PAGES[section].by().redraw();else if(D){steady();charts();set(S)}});
+  go();
+}).catch(()=>{$("info").textContent="The data could not be loaded. Please reload the page."});
+}
+</script>
+</body>
+</html>
