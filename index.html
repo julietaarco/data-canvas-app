@@ -168,7 +168,7 @@ select{width:100%;height:50px;border:2px solid var(--navy);border-radius:0;backg
 .cells{display:flex;height:58px;cursor:crosshair;touch-action:pan-y;background:#fff}.cells i{flex:1}.cells .now{box-shadow:0 0 0 4px var(--navy);z-index:1}
 .mark{margin-top:-10px}.mark div{position:relative;height:26px}
 #tag{position:absolute;left:clamp(2.7em,var(--c),100% - 2.7em);transform:translateX(-50%);white-space:nowrap;font-weight:700;font-size:17px;line-height:26px}
-.key{display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:14px}.key i{width:140px;height:12px;background:linear-gradient(90deg,#FBEEFC,var(--pink))}
+.key{display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:14px}.key i{width:140px;height:12px;background:linear-gradient(90deg,#F4D6F7,var(--pink))}
 @media(max-width:809px){.felt{padding:56px 0}.row{grid-template-columns:minmax(0,1fr);gap:6px}.mark span{display:none}.cells{height:46px}}
 footer{background:var(--navy);color:#fff;padding:36px 0;font-size:15px}footer .wrap{display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}footer a{color:#fff}
 </style>
@@ -200,7 +200,7 @@ en:{nav:["The works","Explore","Series and techniques","Findings","Glossary","Ab
  light:"Photographed under clearly different light: its colours and measures are less comparable.",inh:"The support is fully painted at this stage, so its own colour is taken from earlier photographs.",
  hEvo:"How the work evolves",nEvo:"The line shows the whole work, from the first session to the last. The point is the current session, with its number below. Move along any line to change it.",lPick:"See another measurement",
  blocks:{A:"Colour and tone",B:"Texture and mark-making",C:"Complexity and order",D:"Composition"},
- hFelt:"The artist's state",nFelt:"From the questionnaire and the notes of every session, in three-session averages. Each row goes from its lowest to its highest point.",less:"less",mor:"more",
+ hFelt:"The artist's state",nFelt:"From the questionnaire and the notes of every session, shown only as colour. Creative engagement goes session by session; the other two are three-session averages. Each row goes from its lowest to its highest point.",less:"less",mor:"more",
  intro:"The paintings of each series, one at a time. Choose one and follow how it grew, session by session.",trial:"Data Canvas, by Julieta Arco",none:"not measured"},
 es:{nav:["Las obras","Explorar","Series y técnicas","Resultados","Glosario","Acerca de"],few:n=>n===1?"Se registró una sola sesión: muy poco para dibujar sus anillos.":`Se registraron ${n===2?"dos":"tres"} sesiones: muy pocas para dibujar sus anillos.`,one:"Una sola fotografía: estos son los valores de esa sesión.",lightAll:"Fotografiada con luz distinta de una sesión a otra: los colores y las medidas son menos comparables.",
  info:d=>`${{"pastel pencil":"Lápiz pastel",oil:"Óleo",acrylic:"Acrílico"}[d.medium]} sobre ${{paper:"papel",canvas:"lienzo","black paper":"papel negro","canvas board":"cartón entelado"}[d.support]}, ${d.size[0]} × ${d.size[1]} cm. `+(d.few?`${d.n} ${d.n>1?"sesiones registradas":"sesión registrada"}.`:`Registrada en ${d.n} sesiones, cada una con su fotografía${d.states.length?" y su cuestionario":""}.`),
@@ -214,7 +214,7 @@ es:{nav:["Las obras","Explorar","Series y técnicas","Resultados","Glosario","Ac
  light:"Fotografiada con una luz claramente distinta: sus colores y medidas son menos comparables.",inh:"En esta etapa el soporte está completamente pintado, así que su propio color se toma de las fotografías anteriores.",
  hEvo:"Cómo evoluciona la obra",nEvo:"La línea muestra toda la obra, de la primera sesión a la última. El punto es la sesión actual, con su número debajo. Recorré cualquier línea para cambiarla.",lPick:"Ver otra medición",
  blocks:{A:"Color y tono",B:"Textura y marcas",C:"Complejidad y orden",D:"Composición"},
- hFelt:"El estado de la artista",nFelt:"A partir del cuestionario y las notas de cada sesión, en promedios de tres sesiones. Cada fila va de su punto más bajo al más alto.",less:"menos",mor:"más",
+ hFelt:"El estado de la artista",nFelt:"A partir del cuestionario y las notas de cada sesión, solo como color. El compromiso creativo va sesión por sesión; las otras dos filas son promedios de tres sesiones. Cada fila va de su punto más bajo al más alto.",less:"menos",mor:"más",
  intro:"Las pinturas de cada serie, de a una. Elegí una y seguí cómo creció, sesión por sesión.",trial:"Data Canvas, de Julieta Arco",none:"sin medir"}};
 const $=i=>document.getElementById(i),N="http://www.w3.org/2000/svg";
 const el=(t,a,p)=>{const e=document.createElementNS(N,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.append(e);return e};
