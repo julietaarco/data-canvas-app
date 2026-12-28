@@ -75,7 +75,7 @@ nav span,nav a{flex:none;white-space:nowrap;font-size:15px;color:#6B6790;line-he
 #rings{display:block;width:100%;aspect-ratio:1;overflow:visible;cursor:crosshair;touch-action:pan-y}
 #rings polygon{stroke:var(--blue);stroke-width:1.6;stroke-linejoin:round;transition:fill-opacity .35s,stroke-opacity .35s}
 #rings .later{fill-opacity:0;stroke-opacity:.22}
-#rings .now{stroke-width:5}
+#rings .halo,#rings .bark{fill:none;transition:none;pointer-events:none}#rings .halo{stroke-width:7.6}#rings .bark{stroke-width:5}
 #link{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
 #link line{stroke:var(--blue);stroke-width:1.6}#link circle{fill:none;stroke:var(--blue);stroke-width:3.5}
 .stage.tall{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tall #rings{max-width:540px}
@@ -219,7 +219,7 @@ es:{nav:["Las obras","Explorar","Series y técnicas","Resultados","Glosario","Ac
 const $=i=>document.getElementById(i),N="http://www.w3.org/2000/svg";
 const el=(t,a,p)=>{const e=document.createElementNS(N,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.append(e);return e};
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let D,WORKS,S=1,L=window.DCLang||"en",view="p",timer=0,metric="tex_gabor_orient_entropy",shapes=[],plots=[],wide=innerWidth;
+let D,WORKS,S=1,L=window.DCLang||"en",view="p",timer=0,metric="tex_gabor_orient_entropy",shapes=[],bark=[],plots=[],wide=innerWidth;
 const num=(x,d)=>{const t=x.toFixed(d);return L==="es"?t.replace(".",","):t};
 const show=(m,x)=>x==null?T[L].none:m.id==="cmp_coverage"?num(x*100,0)+" %":num(x,Math.abs(x)>=100?0:Math.abs(x)>=10?1:Math.abs(x)>=1?2:3);
 const pics={};
@@ -228,6 +228,8 @@ const load=u=>pics[u]||(pics[u]=new Promise(r=>{const i=new Image;i.onload=()=>r
 function drawRings(){
   const g=$("rings");g.textContent="";
   shapes=D.rings.map(([s,p,c,dash])=>{const e=el("polygon",{points:p,fill:c},g);if(dash)e.setAttribute("stroke-dasharray","5 5");return{s,e,q:p.split(" ").map(a=>a.split(",").map(Number))}}).reverse();
+  /* the line of the current ring lies on top, always the same width; a sliver of its colour keeps the nearest line from sticking to it */
+  const cut=el("clipPath",{id:"barkcut"},g);bark=[el("polygon",{},cut),el("polygon",{class:"halo","clip-path":"url(#barkcut)"},g),el("polygon",{class:"bark"},g)];
 }
 const inside=(q,x,y)=>{let r=false;for(let i=0,j=q.length-1;i<q.length;j=i++){const[a,b]=q[i],[c,d]=q[j];if(b>y!==d>y&&x<(c-a)*(y-b)/(d-b)+a)r=!r}return r};
 function onRings(e){
@@ -287,6 +289,7 @@ function set(s){
   $("range").value=s;$("range").style.setProperty("--at",(D.n>1?(s-1)/(D.n-1)*100:0)+"%");$("range").setAttribute("aria-valuetext",t.session(s,D.n));
   $("label").textContent=t.session(s,D.n);
   shapes.forEach(o=>o.e.setAttribute("class",o.s>s?"later":o.s===s?"now":""));
+  const now=shapes.find(o=>o.s===s)?.e;if(now){bark.forEach(e=>e.setAttribute("points",now.getAttribute("points")));bark[1].style.stroke=now.getAttribute("fill");const d=now.getAttribute("stroke-dasharray");d?bark[2].setAttribute("stroke-dasharray",d):bark[2].removeAttribute("stroke-dasharray")}
   drawLink();
   const map=view==="s",has=!map||s>1&&f,u=D.img[(map?"s":"p")+s];
   $("img").hidden=!has;$("none").hidden=has;$("none").textContent=s===1?t.first:t.fail;
